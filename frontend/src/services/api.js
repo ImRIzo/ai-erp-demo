@@ -31,3 +31,10 @@ export function createOrder(order) {
     body: JSON.stringify(order),
   });
 }
+
+export function updateOrderStatus(id, status) {
+  return request(`/orders/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}

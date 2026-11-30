@@ -33,5 +33,15 @@ export const useOrdersStore = defineStore('orders', {
     
     
     // TODO: async updateStatus(id, status)
+    async updateStatus(id, status) {
+      const updated = await api.updateOrderStatus(id, status);
+      // Swap in the order the server sent back
+      const index = this.orders.findIndex((o) => o.id === id);
+      if (index !== -1) {
+        this.orders[index] = updated;
+      }
+      return updated;
+    },
+
   },
 });
