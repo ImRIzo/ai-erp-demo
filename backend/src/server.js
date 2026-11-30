@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 // Entry point: starts the HTTP server.
 const app = require('./app');
 

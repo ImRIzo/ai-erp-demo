@@ -9,15 +9,23 @@
     "dev": "node --watch src/server.js",
     "test": "jest"
   },
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "jest": {
     "testEnvironment": "node",
-     "setupFiles": ["<rootDir>/tests/setup.js"]
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ]
   },
   "dependencies": {
+    "@langchain/core": "^1.5.1",
+    "@langchain/deepseek": "^1.1.26",
     "better-sqlite3": "^13.2.0",
     "cors": "^2.8.5",
-    "express": "^4.21.2"
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "jest": "^29.7.0",

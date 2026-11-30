@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const ordersRouter = require('./routes/orders.routes');
+const aiRouter = require('./ai/ai.routes');         
 
 const app = express();
 app.use(cors());
@@ -12,6 +13,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/orders', ordersRouter);
+app.use('/api/ai', aiRouter);                      
 
 // Serve the built Vue app (frontend/dist) in production
 const distPath = path.join(__dirname, '..', '..', 'frontend', 'dist');

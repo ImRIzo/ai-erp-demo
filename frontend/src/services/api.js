@@ -39,3 +39,18 @@ export function updateOrderStatus(id, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+// for AI features
+export function parseOrderText(text) {
+  return request('/ai/parse-order', {
+    method: 'POST',
+    body: JSON.stringify({ text }),
+  });
+}
+
+export function askOrders(question) {
+  return request('/ai/ask', {
+    method: 'POST',
+    body: JSON.stringify({ question }),
+  });
+}
