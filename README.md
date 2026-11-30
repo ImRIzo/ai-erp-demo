@@ -2,6 +2,7 @@
 
 **Live demo:** https://ai-erp-demo-mkpk.onrender.com
 > Free Render instance: it sleeps when idle, so the first load can take about a minute, and the data resets on restart.
+> And I didn't publish the deepseek api key so you can't explore the ai features.
 
 
 
