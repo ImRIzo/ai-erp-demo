@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const ordersRouter = require('./routes/orders.routes');
@@ -12,7 +13,16 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/orders', ordersRouter);
 
-// 404: no route above matched
+// Serve the built Vue app (frontend/dist) in production
+const distPath = path.join(__dirname, '..', '..', 'frontend', 'dist');
+app.use(express.static(distPath));
+
+// Any non-API URL gets index.html, so Vue handles the page
+app.get(/^(?!\/api).*/, (req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
+// 404: no route above matched (only /api/... URLs reach here now)
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
