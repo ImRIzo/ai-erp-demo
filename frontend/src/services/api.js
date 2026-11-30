@@ -1,6 +1,33 @@
-// Small wrapper around fetch() for calling the backend.
-// Components and stores use these functions instead of calling fetch directly.
-
 // TODO: export async function getOrders()
 // TODO: export async function createOrder(order)
 // TODO: export async function updateOrderStatus(id, status)
+
+const BASE_URL = '/api';
+
+// Sends a request, parses the JSON, and throws on errors.
+async function request(path, options = {}) {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const message = data?.errors?.join(', ') || data?.error || `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+export function getOrders() {
+  return request('/orders');
+}
+
+export function createOrder(order) {
+  return request('/orders', {
+    method: 'POST',
+    body: JSON.stringify(order),
+  });
+}

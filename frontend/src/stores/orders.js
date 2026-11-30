@@ -1,5 +1,6 @@
-// Pinia store: the single place the UI keeps order data and talks to the API.
+// the single place the UI keeps order data and talks to the API.
 import { defineStore } from 'pinia';
+import * as api from '../services/api';
 
 export const useOrdersStore = defineStore('orders', {
   state: () => ({
@@ -9,8 +10,28 @@ export const useOrdersStore = defineStore('orders', {
   }),
 
   actions: {
-    // TODO: async fetchOrders()
+    async fetchOrders() {
+      this.loading = true;
+      this.error = null;
+      try {
+        this.orders = await api.getOrders();
+      } catch (err) {
+        this.error = err.message;
+      } finally {
+        this.loading = false; // runs whether it worked or failed
+      }
+    },
+
     // TODO: async createOrder(order)
+      async createOrder(order) {
+      // No try/catch: the form catches the error and shows it
+      const created = await api.createOrder(order);
+      this.orders.push(created);
+      this.orders.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      return created;
+    },
+    
+    
     // TODO: async updateStatus(id, status)
   },
 });
