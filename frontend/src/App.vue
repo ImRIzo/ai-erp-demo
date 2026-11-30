@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useOrdersStore } from './stores/orders';
 import OrderForm from './components/OrderForm.vue';
 import OrderList from './components/OrderList.vue';
+import AskPanel from './components/AskPanel.vue';
 
 const store = useOrdersStore();
 
@@ -36,7 +37,10 @@ const stats = computed(() => [
         <span class="stat-label">{{ stat.label }}</span>
       </div>
     </section>
-
+    
+<!-- AI chat assistant -->
+    <AskPanel />
+    
     <div class="layout">
       <OrderForm />
       <OrderList />
