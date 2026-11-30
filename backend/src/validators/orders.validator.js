@@ -1,3 +1,6 @@
+// Must match the CHECK rule in database.js
+const STATUSES = ['Pending', 'In Progress', 'Completed'];
+
 // Returns a list of error messages. empty list = valid.
 function validateNewOrder(body) {
   const errors = [];
@@ -30,4 +33,13 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-module.exports = { validateNewOrder };
+function validateStatusUpdate(body) {
+  const errors = [];
+  const { status } = body || {};
+  if (!STATUSES.includes(status)) {
+    errors.push(`status must be one of: ${STATUSES.join(', ')}`);
+  }
+  return errors;
+}
+
+module.exports = { STATUSES, validateNewOrder, validateStatusUpdate };

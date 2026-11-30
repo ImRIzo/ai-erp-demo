@@ -8,5 +8,6 @@ const ordersController = require('../controllers/orders.controller');
 const router = express.Router();
 router.get('/', ordersController.listOrders);
 router.post('/', ordersController.createOrder);
+router.patch('/:id', ordersController.updateOrderStatus);
 
 module.exports = router;

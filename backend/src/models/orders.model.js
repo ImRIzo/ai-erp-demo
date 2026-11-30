@@ -32,4 +32,12 @@ function create({ productName, quantity, dueDate }) {
   return findById(result.lastInsertRowid);
 }
 
-module.exports = { findAll, findById, create };
+function updateStatus(id, status) {
+  const result = db
+    .prepare('UPDATE orders SET status = ? WHERE id = ?')
+    .run(status, id);
+  if (result.changes === 0) return null; // no such order
+  return findById(id);
+}
+
+module.exports = { findAll, findById, create, updateStatus };

@@ -68,3 +68,50 @@ describe('POST /api/orders', () => {
     expect(list.body).toHaveLength(0);
   });
 });
+
+
+//another banger
+describe('PATCH /api/orders/:id', () => {
+  async function createOrder() {
+    const res = await request(app).post('/api/orders').send({
+      productName: 'Steel bolts',
+      quantity: 500,
+      dueDate: '2026-12-15',
+    });
+    return res.body;
+  }
+
+  it('updates the status and returns the updated order', async () => {
+    const order = await createOrder();
+    const res = await request(app)
+      .patch(`/api/orders/${order.id}`)
+      .send({ status: 'In Progress' });
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(order.id);
+    expect(res.body.status).toBe('In Progress');
+  });
+
+  it('returns 404 for an order that does not exist', async () => {
+    const res = await request(app)
+      .patch('/api/orders/9999')
+      .send({ status: 'Completed' });
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 400 for an unknown status and leaves the order unchanged', async () => {
+    const order = await createOrder();
+    const res = await request(app)
+      .patch(`/api/orders/${order.id}`)
+      .send({ status: 'Shipped' });
+    expect(res.status).toBe(400);
+    const list = await request(app).get('/api/orders');
+    expect(list.body[0].status).toBe('Pending');
+  });
+
+  it('returns 400 for an id that is not a number', async () => {
+    const res = await request(app)
+      .patch('/api/orders/abc')
+      .send({ status: 'Completed' });
+    expect(res.status).toBe(400);
+  });
+});
