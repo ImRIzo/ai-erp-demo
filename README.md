@@ -74,16 +74,33 @@ npm test
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    subgraph Browser["Browser · Vue 3"]
+        C["Components<br/>OrderForm · OrderList"]
+        S["Pinia store<br/>orders · pagination · statusCounts"]
+        A["services/api.js<br/>fetch wrapper"]
+        C -->|actions| S
+        S -->|state| C
+        S --> A
+    end
+
+    A -->|"HTTP / JSON<br/>GET · POST · PATCH /api/orders"| R
+
+    subgraph API["Express API · Node.js"]
+        R["routes"]
+        CT["controllers<br/>status codes · errors"]
+        V["validators<br/>input & pagination checks"]
+        M["models<br/>SQL queries"]
+        E["error handler<br/>404 · 400 · 500"]
+        R --> CT
+        CT --> V
+        CT --> M
+        CT -.->|"next(err)"| E
+    end
+
+    M --> DB[("SQLite<br/>orders.db")]
 ```
-Browser (Vue 3)
-  Components  →  Pinia store  →  services/api.js
-                                       │  HTTP / JSON
-                                       ▼
-Express API
-  routes  →  controllers  →  validators
-                   │
-                   ▼
-                models  →  SQLite (orders.db)
 ```
 
 Each layer has one job:
