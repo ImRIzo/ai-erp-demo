@@ -103,7 +103,8 @@ The manual **New order** form is unchanged and works without AI.
 
 ## Architecture
 
-![Architecture](architecture.png)
+<img width="1900" height="1760" alt="architecture" src="https://github.com/user-attachments/assets/64737cae-7c72-417b-bd0d-44c5643c06bc" />
+
 
 | Layer | Responsibility |
 |---|---|
@@ -134,7 +135,7 @@ The manual **New order** form is unchanged and works without AI.
   - The health check.
 - Bad-input cases use `it.each`, so each rule is tested on its own by breaking exactly one field.
 
-> **Note:** no automated tests have been written for the AI assistant yet. It was tested manually. The existing 25 tests still pass, so the core order API is unaffected. A next step would be Jest tests with a mocked LLM for the AI routes, tools and tool-calling loop.
+> **Note:** no automated tests have been written for the AI assistant.
 
 ---
 
