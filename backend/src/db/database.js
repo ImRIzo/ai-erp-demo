@@ -1,8 +1,5 @@
 // Opens the SQLite connection and creates the orders table if it does not exist.
 
-
-module.exports = {};
-
 const path = require('path');
 const Database = require('better-sqlite3');
 

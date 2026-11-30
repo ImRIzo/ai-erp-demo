@@ -1,22 +1,29 @@
-// Builds and configures the Express app, but does NOT start listening.
-// Keeping this separate from server.js lets tests import the app directly.
 const express = require('express');
 const cors = require('cors');
 const ordersRouter = require('./routes/orders.routes');
 
 const app = express();
+app.use(cors());
+app.use(express.json());
 
-app.use(cors());          // allow the Vue dev server to call this API
-app.use(express.json());  // parse JSON request bodies into req.body
-
-// Simple check that the API is up
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// All order endpoints live under /api/orders
 app.use('/api/orders', ordersRouter);
 
-// TODO: add a 404 handler and a central error handler here
+// 404: no route above matched
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Error handler: four arguments tell Express it handles errors
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body must be valid JSON' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong on the server' });
+});
 
 module.exports = app;
