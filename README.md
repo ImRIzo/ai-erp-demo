@@ -1,5 +1,6 @@
 # Production Order Dashboard
 
+**Live demo:** https://ai-erp-demo-mkpk.onrender.com at the top, with a note that the free instance sleeps when idle, the first load takes about a minute, and the data resets.
 
 ![Screenshot](screenshot.png)
 
