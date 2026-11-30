@@ -2,11 +2,24 @@ const Order = require('../models/orders.model');
 const {
   validateNewOrder,
   validateStatusUpdate,
+  parsePagination,
 } = require('../validators/orders.validator');
 
 function listOrders(req, res, next) {
   try {
-    res.status(200).json(Order.findAll());
+    const { errors, page, limit } = parsePagination(req.query);
+    if (errors.length > 0) {
+      return res.status(400).json({ errors });
+    }
+
+    const total = Order.countAll();
+    const orders = Order.findPage({ limit, offset: (page - 1) * limit });
+
+    res.status(200).json({
+      data: orders,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      statusCounts: Order.countByStatus(),
+    });
   } catch (err) {
     next(err);
   }

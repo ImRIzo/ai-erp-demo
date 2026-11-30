@@ -9,7 +9,7 @@ const store = useOrdersStore();
 const STATUSES = ['Pending', 'In Progress', 'Completed'];
 
 const savingId = ref(null);      // id of the order being saved right now
-const statusMessage = ref('');   // success message
+const statusMessage = ref('');   // success message, read out by screen readers
 const statusError = ref('');     // error message for a failed update
 
 // Load the orders once, when this component first appears on the page
@@ -58,13 +58,17 @@ function formatDate(isoDate) {
 
     <p v-if="statusError" role="alert" class="message error">{{ statusError }}</p>
 
-    <p v-if="store.loading" role="status" class="empty">Loading orders…</p>
+    <!-- Only show "Loading" the first time; when changing pages
+         the old rows stay visible until the new ones arrive -->
+    <p v-if="store.loading && store.orders.length === 0" role="status" class="empty">
+      Loading orders…
+    </p>
 
     <p v-else-if="store.error" role="alert" class="message error">
       Could not load orders: {{ store.error }}
     </p>
 
-    <div v-else-if="store.orders.length === 0" class="empty">
+    <div v-else-if="store.total === 0" class="empty">
       <p class="empty-title">No orders yet</p>
       <p>Create your first production order with the form.</p>
     </div>
@@ -104,6 +108,35 @@ function formatDate(isoDate) {
         </tbody>
       </table>
     </div>
+
+    <nav
+      v-if="store.totalPages > 1"
+      class="pagination"
+      aria-label="Orders pages"
+    >
+      <button
+        type="button"
+        class="btn-page"
+        :disabled="!store.hasPrevPage || store.loading"
+        @click="store.prevPage()"
+      >
+        ← Previous
+      </button>
+
+      <span class="page-info" aria-live="polite">
+        Page {{ store.page }} of {{ store.totalPages }}
+        <span class="muted">· {{ store.total }} orders</span>
+      </span>
+
+      <button
+        type="button"
+        class="btn-page"
+        :disabled="!store.hasNextPage || store.loading"
+        @click="store.nextPage()"
+      >
+        Next →
+      </button>
+    </nav>
   </section>
 </template>
 
@@ -228,6 +261,43 @@ tbody tr:hover {
     white-space: normal;
     min-width: 8rem;
   }
+}
+
+/* Pagination bar under the table */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.page-info {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--color-text-muted);
+}
+.btn-page {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.btn-page:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.btn-page:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Empty, loading and error states */

@@ -21,8 +21,9 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function getOrders() {
-  return request('/orders');
+export function getOrders(page = 1, limit = 10) {
+  const params = new URLSearchParams({ page, limit });
+  return request(`/orders?${params}`);
 }
 
 export function createOrder(order) {

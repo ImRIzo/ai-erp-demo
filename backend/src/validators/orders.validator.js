@@ -42,4 +42,34 @@ function validateStatusUpdate(body) {
   return errors;
 }
 
-module.exports = { STATUSES, validateNewOrder, validateStatusUpdate };
+
+// pagination ...
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
+function parsePagination(query) {
+  const errors = [];
+  let page = 1;
+  let limit = DEFAULT_LIMIT;
+
+  // Query values always arrive as strings, e.g. "2"
+  if (query.page !== undefined) {
+    if (!/^\d+$/.test(query.page) || Number(query.page) < 1) {
+      errors.push('page must be a whole number of 1 or more');
+    } else {
+      page = Number(query.page);
+    }
+  }
+
+  if (query.limit !== undefined) {
+    if (!/^\d+$/.test(query.limit) || Number(query.limit) < 1 || Number(query.limit) > MAX_LIMIT) {
+      errors.push(`limit must be a whole number from 1 to ${MAX_LIMIT}`);
+    } else {
+      limit = Number(query.limit);
+    }
+  }
+
+  return { errors, page, limit };
+}
+
+module.exports = { STATUSES, validateNewOrder, validateStatusUpdate, parsePagination };

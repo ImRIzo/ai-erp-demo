@@ -7,17 +7,15 @@ import OrderList from './components/OrderList.vue';
 
 const store = useOrdersStore();
 
-// Count orders per status for the summary cards.
+
 // computed() re-calculates automatically whenever store.orders changes.
-const stats = computed(() => {
-  const count = (status) => store.orders.filter((o) => o.status === status).length;
-  return [
-    { label: 'Total orders', value: store.orders.length, tone: 'total' },
-    { label: 'Pending', value: count('Pending'), tone: 'pending' },
-    { label: 'In progress', value: count('In Progress'), tone: 'progress' },
-    { label: 'Completed', value: count('Completed'), tone: 'completed' },
-  ];
-});
+
+const stats = computed(() => [
+  { label: 'Total orders', value: store.total, tone: 'total' },
+  { label: 'Pending', value: store.statusCounts['Pending'], tone: 'pending' },
+  { label: 'In progress', value: store.statusCounts['In Progress'], tone: 'progress' },
+  { label: 'Completed', value: store.statusCounts['Completed'], tone: 'completed' },
+]);
 </script>
 
 <template>

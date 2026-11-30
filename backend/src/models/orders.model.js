@@ -1,5 +1,7 @@
 const db = require('../db/database');
+const { STATUSES } = require('../validators/orders.validator');
 
+// The columns we send back, renamed to camelCase for the API
 const SELECT_COLUMNS = `
   id,
   product_name AS productName,
@@ -9,10 +11,35 @@ const SELECT_COLUMNS = `
   created_at   AS createdAt
 `;
 
-function findAll() {
+// One page of orders. "id" breaks ties between orders with the same due date, so every page has a fixed, predictable order.
+function findPage({ limit, offset }) {
   return db
-    .prepare(`SELECT ${SELECT_COLUMNS} FROM orders ORDER BY due_date ASC`)
+    .prepare(
+      `SELECT ${SELECT_COLUMNS} FROM orders
+       ORDER BY due_date ASC, id ASC
+       LIMIT ? OFFSET ?`
+    )
+    .all(limit, offset);
+}
+
+function countAll() {
+  return db.prepare('SELECT COUNT(*) AS total FROM orders').get().total;
+}
+
+// Returns e.g. { Pending: 2, 'In Progress': 1, Completed: 0 }
+function countByStatus() {
+  const rows = db
+    .prepare('SELECT status, COUNT(*) AS count FROM orders GROUP BY status')
     .all();
+
+  const counts = {};
+  for (const status of STATUSES) {
+    counts[status] = 0; // statuses with no orders still show up as 0
+  }
+  for (const row of rows) {
+    counts[row.status] = row.count;
+  }
+  return counts;
 }
 
 function findById(id) {
@@ -28,7 +55,7 @@ function create({ productName, quantity, dueDate }) {
     )
     .run(productName, quantity, dueDate);
 
-  // Read the new row back so the response includes id, status and createdat
+  // Read the new row back so the response includes id, status and createdAt
   return findById(result.lastInsertRowid);
 }
 
@@ -36,8 +63,19 @@ function updateStatus(id, status) {
   const result = db
     .prepare('UPDATE orders SET status = ? WHERE id = ?')
     .run(status, id);
-  if (result.changes === 0) return null; // no such order
+
+  // result.changes is how many rows were updated: 0 means no such order
+  if (result.changes === 0) {
+    return null;
+  }
   return findById(id);
 }
 
-module.exports = { findAll, findById, create, updateStatus };
+module.exports = {
+  findPage,
+  countAll,
+  countByStatus,
+  findById,
+  create,
+  updateStatus,
+};
