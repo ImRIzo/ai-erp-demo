@@ -71,6 +71,30 @@ function updateStatus(id, status) {
   return findById(id);
 }
 
+
+// Orders whose due date has passed and are not completed yet
+function findOverdue() {
+  return db
+    .prepare(
+      `SELECT ${SELECT_COLUMNS} FROM orders
+       WHERE due_date < date('now') AND status != 'Completed'
+       ORDER BY due_date ASC`
+    )
+    .all();
+}
+
+// Unfinished orders due between today and N days from now
+function findDueWithinDays(numberOfDays) {
+  return db
+    .prepare(
+      `SELECT ${SELECT_COLUMNS} FROM orders
+       WHERE due_date BETWEEN date('now') AND date('now', '+' || ? || ' days')
+         AND status != 'Completed'
+       ORDER BY due_date ASC`
+    )
+    .all(numberOfDays);
+}
+
 module.exports = {
   findPage,
   countAll,
@@ -78,4 +102,6 @@ module.exports = {
   findById,
   create,
   updateStatus,
+  findOverdue,
+  findDueWithinDays,
 };
