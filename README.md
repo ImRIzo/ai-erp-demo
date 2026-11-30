@@ -3,7 +3,11 @@
 **Live demo:** https://ai-erp-demo-mkpk.onrender.com
 > Free Render instance: it sleeps when idle, so the first load can take about a minute, and the data resets on restart.
 
-[▶ Watch the demo video](demo.mp4)
+
+
+https://github.com/user-attachments/assets/c162c1de-df9e-41f2-8146-352564acb473
+
+
 
 A small full-stack app for manufacturing managers to view, create and update production orders, with an **AI assistant** that answers questions about orders and creates orders from plain English.
 
