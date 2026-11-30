@@ -1,26 +1,29 @@
 # Production Order Dashboard
 
-**Live demo:** https://ai-erp-demo-mkpk.onrender.com at the top, with a note that the free instance sleeps when idle, the first load takes about a minute, and the data resets.
+**Live demo:** https://ai-erp-demo-mkpk.onrender.com
+> Free Render instance: it sleeps when idle, so the first load can take about a minute, and the data resets on restart.
 
-![Screenshot](screenshot.png)
+[▶ Watch the demo video](demo.mp4)
 
-A small full-stack app for manufacturing managers to view, create and update production orders.
+A small full-stack app for manufacturing managers to view, create and update production orders, with an **AI assistant** that answers questions about orders and creates orders from plain English.
 
 - **Frontend:** Vue 3 + Pinia (Vite)
 - **Backend:** Node.js + Express REST API
 - **Database:** SQLite (better-sqlite3)
+- **AI:** LangChain.js + DeepSeek (`deepseek-chat`)
 - **Tests:** Jest + Supertest
 
 ---
 
 ## Setup
 
-Requires **Node.js 20+**.
+Requires **Node.js 20+** and a [DeepSeek API key](https://platform.deepseek.com) (optional: without it, the app works normally and only the AI assistant is disabled).
 
 ```bash
 # 1. API → http://localhost:3000
 cd backend
 npm install
+echo "DEEPSEEK_API_KEY=sk-your-key" > .env   # optional, enables the AI assistant
 npm run dev
 
 # 2. UI → http://localhost:5173  (in a second terminal)
@@ -40,6 +43,24 @@ npm test
 
 ---
 
+## AI assistant
+
+A chat box above the order table: 
+Conversation with AI assistant to create order, order information and stuff. For example: 
+"create 500 steel bolts due next saturday" or "How many orders are pending?"
+
+**Safety by design**
+
+- The AI **never writes to the database**. Confirm saves through the normal `POST /api/orders`, with the same validation as the manual form.
+- AI output is treated as untrusted input: parsed orders go through the existing `validateNewOrder` validator.
+- The AI gets **fixed, read-only tools**, not raw SQL (no text-to-SQL).
+- The tool-calling loop is capped at 5 rounds, and inputs are limited to 500 characters.
+- The API key stays on the server. Without it, `/api/ai/*` returns `503` and the rest of the app keeps working.
+
+The manual **New order** form is unchanged and works without AI.
+
+---
+
 ## API
 
 | Method | Endpoint | Description | Success | Errors |
@@ -47,6 +68,8 @@ npm test
 | GET | `/api/orders?page=1&limit=10` | One page of orders, sorted by due date | 200 | 400 (bad page/limit) |
 | POST | `/api/orders` | Create an order `{ productName, quantity, dueDate }` | 201 | 400 (validation) |
 | PATCH | `/api/orders/:id` | Update status `{ status }` | 200 | 400 (bad id/status), 404 (not found) |
+| POST | `/api/ai/parse-order` | Turn text into an order draft `{ text }` → `{ parsedOrder, validationErrors }` (does not save) | 200 | 400 (bad text), 503 (no API key) |
+| POST | `/api/ai/ask` | Answer a question about orders `{ question }` → `{ answer }` | 200 | 400 (bad question), 503 (no API key) |
 | GET | `/api/health` | Health check | 200 | – |
 
 `GET /api/orders` response:
@@ -67,8 +90,9 @@ npm test
 
 - **Vue 3 (Composition API) + Pinia.** Vue 3 is the current version. Pinia is Vue's official store: simpler than Vuex, with less boilerplate.
 - **Vite.** Fast dev server; its proxy forwards `/api` to Express, so there are no CORS issues in development.
-- **Express.** Minimal and widely known, which is enough for three endpoints.
+- **Express.** Minimal and widely known, which is enough for a handful of endpoints.
 - **SQLite via better-sqlite3.** No database server to install, so anyone can clone the repo and run it. Its synchronous API keeps the code simple. `CHECK` constraints in the table add a second safety net behind the API validation.
+- **LangChain.js + DeepSeek.** LangChain gives structured output (Zod schema → typed order) and tool calling with little code. DeepSeek's `deepseek-chat` supports both and is low-cost.
 - **Plain CSS with design tokens** (CSS variables) instead of a UI library, which keeps the bundle small and the styling easy to follow.
 
 ---
@@ -77,7 +101,6 @@ npm test
 
 ![Architecture](architecture.png)
 
-
 | Layer | Responsibility |
 |---|---|
 | `routes/` | Map URLs to controller functions |
@@ -85,9 +108,10 @@ npm test
 | `validators/` | Pure input checks that return a list of errors (no Express or DB code) |
 | `models/` | All SQL. The only layer that knows SQLite exists |
 | `db/` | Connection, table and indexes |
+| `ai/` | DeepSeek client, order parser, read-only tools, tool-calling loop, AI routes |
 | `services/api.js` (UI) | The only place the frontend calls `fetch` |
 | `stores/orders.js` (UI) | Order data, pagination, loading and error state |
-| `components/` (UI) | Display only; read from and act through the store |
+| `components/` (UI) | Display only; read from and act through the store. `AskPanel.vue` is the AI chat |
 
 `app.js` builds the Express app without starting it, so tests can use it directly. `server.js` only starts listening.
 
@@ -106,8 +130,10 @@ npm test
   - The health check.
 - Bad-input cases use `it.each`, so each rule is tested on its own by breaking exactly one field.
 
+> **Note:** no automated tests have been written for the AI assistant yet. It was tested manually. The existing 25 tests still pass, so the core order API is unaffected. A next step would be Jest tests with a mocked LLM for the AI routes, tools and tool-calling loop.
+
 ---
 
 ## AI Usage Log
 
-I have added a docx file where I wrote about AI usage
+AI usage during development is described in `_ai_usage.docx`.
