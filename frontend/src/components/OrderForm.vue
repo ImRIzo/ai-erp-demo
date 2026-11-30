@@ -1,4 +1,4 @@
-<!-- Form to create a new order (product name, quantity, due date) -->
+<!-- Form to create a new order (product name, quantity, due date). -->
 <script setup>
 import { ref } from 'vue';
 import { useOrdersStore } from '../stores/orders';
@@ -41,8 +41,9 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <section aria-labelledby="form-heading">
+  <section class="card panel" aria-labelledby="form-heading">
     <h2 id="form-heading">New order</h2>
+    <p class="hint">Add a production order to the schedule.</p>
 
     <form @submit.prevent="handleSubmit" novalidate>
       <div class="field">
@@ -52,6 +53,7 @@ async function handleSubmit() {
           v-model="productName"
           type="text"
           maxlength="100"
+          placeholder="e.g. GTA VI"
           required
         />
       </div>
@@ -73,44 +75,88 @@ async function handleSubmit() {
         <input id="dueDate" v-model="dueDate" type="date" required />
       </div>
 
-      <button type="submit" :disabled="submitting">
+      <button type="submit" class="btn-primary" :disabled="submitting">
         {{ submitting ? 'Creating…' : 'Create order' }}
       </button>
 
-      <p v-if="errorMessage" role="alert" class="error">{{ errorMessage }}</p>
-      <p v-if="successMessage" role="status" class="success">{{ successMessage }}</p>
+      <p v-if="errorMessage" role="alert" class="message error">{{ errorMessage }}</p>
+      <p v-if="successMessage" role="status" class="message success">{{ successMessage }}</p>
     </form>
   </section>
 </template>
 
 <style scoped>
+.panel {
+  padding: var(--space-6);
+}
+h2 {
+  font-size: 1.05rem;
+}
+.hint {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
 form {
   display: flex;
-  flex-wrap: wrap; /* fields stack on narrow screens */
-  gap: 1rem;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
-input,
-button {
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+input {
   font: inherit;
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-button:focus-visible,
+input:hover {
+  border-color: #cbd5e1;
+}
 input:focus-visible {
-  outline: 2px solid #1a73e8;
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+.btn-primary {
+  font: inherit;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.message {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  font-size: 0.9rem;
 }
 .error {
-  color: #b00020;
-  width: 100%;
+  color: var(--color-error);
+  background: var(--color-error-bg);
 }
 .success {
-  color: #1b5e20;
-  width: 100%;
+  color: var(--color-success);
+  background: var(--completed-bg);
 }
 </style>
