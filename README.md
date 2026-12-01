@@ -140,6 +140,10 @@ The manual **New order** form is unchanged and works without AI.
 
 ---
 
+## Scalability and Future Improvements
+
+The application incorporates several scalability considerations, including API pagination (up to 100 records per request) to reduce response payloads, a modular backend architecture separating routes, controllers, validators, and database operations, and centralized database access that simplifies future migration from SQLite to PostgreSQL. The frontend and backend are independently deployable through REST APIs, allowing them to scale separately. Additionally, AI functionality uses dedicated endpoints and follows the existing validation and order creation workflows, keeping AI operations isolated from core business logic.
+
 ## AI Usage Log
 
 AI usage during development is described in `_ai_usage.docx`.
